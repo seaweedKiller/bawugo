@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dance Practice Player</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #121212;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .upload-container {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        /* Styling the file input */
+        input[type="file"] {
+            display: none;
+        }
+        
+        .custom-file-upload {
+            border: 2px solid #00d2ff;
+            color: #00d2ff;
+            display: inline-block;
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 25px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .custom-file-upload:hover {
+            background-color: #00d2ff;
+            color: #121212;
+        }
+
+        /* Video Container */
+        .video-wrapper {
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        video {
+            width: 100%;
+            display: block;
+            border-radius: 8px;
+            transition: transform 0.3s ease; /* Smooth flip animation */
+        }
+
+        /* THE MAGIC TRICK: This class flips the video */
+        .flipped {
+            transform: scaleX(-1);
+        }
+
+        /* Controls */
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        button {
+            background-color: #333;
+            color: white;
+            border: 1px solid #555;
+            padding: 15px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: #444;
+        }
+
+        button.active {
+            background-color: #00d2ff;
+            color: #121212;
+            border-color: #00d2ff;
+            font-weight: bold;
+        }
+
+        /* Specific style for the flip button to make it stand out */
+        #btn-flip {
+            background-color: #ff4757;
+            border-color: #ff4757;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🕺 Dance Practice Mirror</h1>
+
+    <div class="upload-container">
+        <label class="custom-file-upload">
+            <input type="file" id="video-upload" accept="video/*">
+            📂 Upload Video
+        </label>
+        <p id="file-name" style="font-size: 0.9em; color: #888; margin-top: 10px;">No video selected</p>
+    </div>
+
+    <div class="video-wrapper">
+        <!-- 'playsinline' prevents fullscreen on iOS so custom controls stay visible -->
+        <video id="main-video" controls playsinline></video>
+    </div>
+
+    <div class="controls">
+        <button id="btn-flip">↔ Flip / Mirror</button>
+        <button class="speed-btn" data-speed="0.7">0.7x Speed</button>
+        <button class="speed-btn" data-speed="0.9">0.9x Speed</button>
+        <button class="speed-btn active" data-speed="1.0">1.0x (Normal)</button>
+    </div>
+
+    <script>
+        const videoInput = document.getElementById('video-upload');
+        const videoPlayer = document.getElementById('main-video');
+        const flipBtn = document.getElementById('btn-flip');
+        const speedBtns = document.querySelectorAll('.speed-btn');
+        const fileNameDisplay = document.getElementById('file-name');
+
+        // 1. Handle File Upload
+        videoInput.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const fileURL = URL.createObjectURL(file);
+                videoPlayer.src = fileURL;
+                fileNameDisplay.textContent = `Playing: ${file.name}`;
+                videoPlayer.play();
+            }
+        });
+
+        // 2. Handle Flip (Mirroring)
+        let isFlipped = false;
+        flipBtn.addEventListener('click', () => {
+            isFlipped = !isFlipped;
+            if (isFlipped) {
+                videoPlayer.classList.add('flipped');
+                flipBtn.textContent = "↔ Un-Mirror";
+            } else {
+                videoPlayer.classList.remove('flipped');
+                flipBtn.textContent = "↔ Flip / Mirror";
+            }
+        });
+
+        // 3. Handle Speed Presets
+        speedBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remove active class from all buttons
+                speedBtns.forEach(b => b.classList.remove('active'));
+                
+                // Add active class to clicked button
+                btn.classList.add('active');
+
+                // Set playback rate
+                const speed = parseFloat(btn.dataset.speed);
+                videoPlayer.playbackRate = speed;
+            });
+        });
+    </script>
+</body>
+</html>
